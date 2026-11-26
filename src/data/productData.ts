@@ -4288,12 +4288,17 @@ export const products: Product[] = [
   }
 ];
 
-export function getProduct(id: string): Product {
-  const product = products.find((p) => p.id === id);
-  if (product) return product;
-  return products[0];
-}
+  export function getProduct(idOrSlug: string): Product {
+    const normalized = idOrSlug.trim().toLowerCase();
+    const product = products.find((p) => {
+      if (p.id === idOrSlug) return true;
+      const slug = p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      return slug === normalized;
+    });
+    if (product) return product;
+    return products[0];
+  }
 
-export function getRelatedProducts(ids: string[]): Product[] {
-  return products.filter((p) => ids.includes(p.id));
-}
+  export function getRelatedProducts(ids: string[]): Product[] {
+    return products.filter((p) => ids.includes(p.id));
+  }

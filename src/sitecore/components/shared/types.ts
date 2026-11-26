@@ -112,4 +112,30 @@ export interface BlogCatalogFields {
   Posts?: SitecoreItem<BlogPostItemFields>[];
 }
 
+/** DatasourceItems/ProductItem */
+export interface ProductItemFields {
+  ProductId?: Field<string>;
+  Sku?: Field<string>;
+  Slug?: Field<string>;
+  Title: Field<string>;
+  Price?: Field<string | number>;
+  PriceDisplay?: Field<string>;
+  OldPriceDisplay?: Field<string>;
+  Category?: Field<string>;
+  ProductType?: Field<string>;
+  Rating?: Field<string | number>;
+  ReviewsCount?: Field<string | number>;
+  Stock?: Field<string>;
+  Badge?: Field<string>;
+  Image?: Field<string> | ImageField;
+  GalleryJson?: Field<string>;
+  ShortDescription?: Field<string>;
+  FullDescription?: Field<string>;
+  Features?: Field<string>;
+  SpecificationsJson?: Field<string>;
+  CoachTip?: Field<string>;
+  RelatedProducts?: Field<string> | SitecoreItem<ProductItemFields>[];
+}
+
+
 

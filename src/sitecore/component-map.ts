@@ -11,6 +11,7 @@ import * as HeroSection from "./components/HeroSection";
 import * as HomeHero from "./components/HomeHero";
 import * as Navbar from "./components/Navbar";
 import * as Procedure from "./components/Procedure";
+import * as ProductDetailView from "./components/ProductDetailView";
 import * as QuoteBlock from "./components/QuoteBlock";
 import * as ServicesGrid from "./components/ServicesGrid";
 import * as ServicesPreview from "./components/ServicesPreview";
@@ -44,4 +45,5 @@ export const componentMap = new Map<string, SitecoreComponentModule>([
   ["BlogDetailView", BlogDetailView],
   ["BlogGrid", BlogGrid],
   ["BlogCtaBanner", BlogCtaBanner],
+  ["ProductDetailView", ProductDetailView],
 ]);
