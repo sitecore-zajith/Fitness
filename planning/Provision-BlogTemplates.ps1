@@ -37,26 +37,26 @@ $ErrorActionPreference = "Stop"
 # ============================================================================
 # 1. CONFIGURATION & CONSTANTS
 # ============================================================================
-$TemplateFolderId   = "{0437FEE2-44C9-46A6-ABE9-28858D9FEE8C}"
-$TemplateItemId     = "{AB86861A-6030-46C5-B394-E8F99E8B87DB}"
-$TemplateSectionId  = "{E269FBB5-3750-427A-9149-7AA950B49301}"
-$TemplateFieldId    = "{455A3E98-A627-4B40-8035-E683A0331AC7}"
+$TemplateFolderId = "{0437FEE2-44C9-46A6-ABE9-28858D9FEE8C}"
+$TemplateItemId = "{AB86861A-6030-46C5-B394-E8F99E8B87DB}"
+$TemplateSectionId = "{E269FBB5-3750-427A-9149-7AA950B49301}"
+$TemplateFieldId = "{455A3E98-A627-4B40-8035-E683A0331AC7}"
 $StandardTemplateId = "{1930BBEB-7805-471A-A3BE-4858AC7CF696}"
-$JsonRenderingId    = "{04646A89-996F-4EE7-878A-FFDBF1F0EF0D}"
-$CommonFolderId     = "{A87A00B1-E6DB-45AB-8B54-636FEC3B5523}"
+$JsonRenderingId = "{04646A89-996F-4EE7-878A-FFDBF1F0EF0D}"
+$CommonFolderId = "{A87A00B1-E6DB-45AB-8B54-636FEC3B5523}"
 
-$ProjectRootPath    = "master:/sitecore/templates/Project/Corporate"
-$TenantName         = "FitnessMaster"
-$TenantRootPath     = "$ProjectRootPath/$TenantName"
-$BaseFolderPath     = "$TenantRootPath/Base"
-$DatasourcePath     = "$TenantRootPath/DatasourceItems"
-$OrganismsPath      = "$TenantRootPath/Organisms"
+$ProjectRootPath = "master:/sitecore/templates/Project/Corporate"
+$TenantName = "FitLifeCoach"
+$TenantRootPath = "$ProjectRootPath/$TenantName"
+$BaseFolderPath = "$TenantRootPath/Base"
+$DatasourcePath = "$TenantRootPath/DatasourceComponents"
+$OrganismsPath = "$TenantRootPath/Components"
 
 $RenderingsRootPath = "master:/sitecore/layout/Renderings/Project/Corporate"
-$RenderingsPath     = "$RenderingsRootPath/$TenantName"
+$RenderingsPath = "$RenderingsRootPath/$TenantName"
 
-$SitePath           = "master:/sitecore/content/Corporate/fitlifecoach"
-$PresentationPath   = "$SitePath/Presentation"
+$SitePath = "master:/sitecore/content/Corporate/fitlifecoach"
+$PresentationPath = "$SitePath/Presentation"
 $AvailableRenderingsPath = "$PresentationPath/Available Renderings"
 
 # ============================================================================
@@ -87,7 +87,8 @@ function Ensure-TemplateSection {
     $sectionPath = "$TemplatePath/$SectionName"
     if (Test-Path -Path $sectionPath) {
         $sectionItem = Get-Item -Path $sectionPath
-    } else {
+    }
+    else {
         $sectionItem = New-Item -Path $TemplatePath -Name $SectionName -ItemType $TemplateSectionId
     }
     $sectionItem.Editing.BeginEdit() | Out-Null
@@ -115,12 +116,13 @@ function Add-SitecoreAIField {
 
     $sectionItem = Ensure-TemplateSection -TemplatePath $TemplatePath -SectionName $SectionName -SortOrder $SectionSortOrder
     $sectionPath = $sectionItem.Paths.FullPath
-    $fieldPath   = "master:$sectionPath/$FieldName"
+    $fieldPath = "master:$sectionPath/$FieldName"
 
     if (Test-Path -Path $fieldPath) {
         $fieldItem = Get-Item -Path $fieldPath
         Write-Host "    [i] Updating field: $FieldName ($FieldType)" -ForegroundColor DarkGray
-    } else {
+    }
+    else {
         $fieldItem = New-Item -Path "master:$sectionPath" -Name $FieldName -ItemType $TemplateFieldId
         Write-Host "    [+] Created field: $FieldName ($FieldType)" -ForegroundColor Green
     }
@@ -136,14 +138,14 @@ function Add-SitecoreAIField {
     }
 
     $fieldItem.Editing.BeginEdit() | Out-Null
-    $fieldItem["Type"]                = $FieldType
-    $fieldItem["Title"]               = $effectiveTitle
-    $fieldItem["Source"]              = $Source
-    $fieldItem["__Sortorder"]         = $SortOrder.ToString()
+    $fieldItem["Type"] = $FieldType
+    $fieldItem["Title"] = $effectiveTitle
+    $fieldItem["Source"] = $Source
+    $fieldItem["__Sortorder"] = $SortOrder.ToString()
     $fieldItem["__Short description"] = $aiMetadataText
-    $fieldItem["__Long description"]  = "Sitecore AI Generation Rule: $aiMetadataText"
-    $fieldItem["Shared"]              = $(if ($IsShared) { "1" } else { "0" })
-    $fieldItem["Unversioned"]         = $(if ($IsUnversioned) { "1" } else { "0" })
+    $fieldItem["__Long description"] = "Sitecore AI Generation Rule: $aiMetadataText"
+    $fieldItem["Shared"] = $(if ($IsShared) { "1" } else { "0" })
+    $fieldItem["Unversioned"] = $(if ($IsUnversioned) { "1" } else { "0" })
     $fieldItem.Editing.EndEdit() | Out-Null
 
     # Set Default Value on Standard Values if available
@@ -171,7 +173,8 @@ function Ensure-SitecoreTemplate {
     if (Test-Path -Path $templatePath) {
         $templateItem = Get-Item -Path $templatePath
         Write-Host "[i] Template exists: $templatePath" -ForegroundColor Yellow
-    } else {
+    }
+    else {
         $templateItem = New-Item -Path $ParentPath -Name $TemplateName -ItemType $TemplateItemId
         Write-Host "[+] Created Template: $templatePath" -ForegroundColor Green
     }
@@ -184,7 +187,7 @@ function Ensure-SitecoreTemplate {
     }
 
     $templateItem.Editing.BeginEdit() | Out-Null
-    $templateItem["__Icon"]          = $Icon
+    $templateItem["__Icon"] = $Icon
     $templateItem["__Base template"] = ($allBaseIds -join "|")
     $templateItem.Editing.EndEdit() | Out-Null
 
@@ -192,7 +195,8 @@ function Ensure-SitecoreTemplate {
     $stdValuesPath = "$templatePath/__Standard Values"
     if (-not (Test-Path -Path $stdValuesPath)) {
         $stdValuesItem = New-Item -Path $templatePath -Name "__Standard Values" -ItemType $templateItem.ID.ToString()
-    } else {
+    }
+    else {
         $stdValuesItem = Get-Item -Path $stdValuesPath
     }
 
@@ -221,7 +225,8 @@ function Ensure-JsonRendering {
     if (Test-Path -Path $renderingPath) {
         $renderingItem = Get-Item -Path $renderingPath
         Write-Host "[i] Updating Rendering: $renderingPath" -ForegroundColor Yellow
-    } else {
+    }
+    else {
         $renderingItem = New-Item -Path $ParentPath -Name $RenderingName -ItemType $JsonRenderingId
         Write-Host "[+] Created Rendering: $renderingPath" -ForegroundColor Green
     }
@@ -276,7 +281,7 @@ try {
 
     # Look up existing Base templates if present
     $baseContentBlockId = ""
-    $baseMediaCtaId     = ""
+    $baseMediaCtaId = ""
     if (Test-Path -Path "$BaseFolderPath/_BaseContentBlock") {
         $baseContentBlockId = (Get-Item -Path "$BaseFolderPath/_BaseContentBlock").ID.ToString()
     }
@@ -304,7 +309,7 @@ try {
     Write-Host "`n--- Datasource Template: BlogPostItem ---" -ForegroundColor White
     $blogPostBaseIds = @($baseBlogPost.ID.ToString())
     if ($baseContentBlockId) { $blogPostBaseIds += $baseContentBlockId }
-    if ($baseMediaCtaId)     { $blogPostBaseIds += $baseMediaCtaId }
+    if ($baseMediaCtaId) { $blogPostBaseIds += $baseMediaCtaId }
 
     $blogPostTpl = Ensure-SitecoreTemplate -ParentPath $DatasourcePath -TemplateName "BlogPostItem" `
         -Icon "Office/32x32/document_text.png" -BaseTemplateIds $blogPostBaseIds
