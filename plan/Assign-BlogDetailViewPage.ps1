@@ -49,11 +49,13 @@ $JsonRenderingId    = "{04646A89-996F-4EE7-878A-FFDBF1F0EF0D}"
 $CommonFolderId     = "{A87A00B1-E6DB-45AB-8B54-636FEC3B5523}"
 
 # Paths
-$ProjectRootPath    = "master:/sitecore/templates/Project/Corporate"
-$TenantName         = "FitnessMaster"
-$TenantRootPath     = "$ProjectRootPath/$TenantName"
-$DatasourceTplPath  = "$TenantRootPath/DatasourceItems"
-$OrganismsPath      = "$TenantRootPath/Organisms"
+$ProjectRootPath      = "master:/sitecore/templates/Project/Corporate"
+$TenantName           = "FitLifeCoach"
+$TenantRootPath       = "$ProjectRootPath/$TenantName"
+$DatasourceFolderName = "DatasourceComponents"
+$OrganismsFolderName  = "Components"
+$DatasourceTplPath    = "$TenantRootPath/$DatasourceFolderName"
+$OrganismsPath        = "$TenantRootPath/$OrganismsFolderName"
 $HeadlessPageTpl    = "master:/sitecore/templates/Foundation/JSS Experience Accelerator/Presentation/Page"
 
 $RenderingsRootPath = "master:/sitecore/layout/Renderings/Project/Corporate"
@@ -410,8 +412,8 @@ try {
 
     # Ensure parent template folders
     Ensure-TemplateFolder -ParentPath $ProjectRootPath -FolderName $TenantName | Out-Null
-    Ensure-TemplateFolder -ParentPath $TenantRootPath -FolderName "DatasourceItems" | Out-Null
-    Ensure-TemplateFolder -ParentPath $TenantRootPath -FolderName "Organisms" | Out-Null
+    Ensure-TemplateFolder -ParentPath $TenantRootPath -FolderName $DatasourceFolderName | Out-Null
+    Ensure-TemplateFolder -ParentPath $TenantRootPath -FolderName $OrganismsFolderName | Out-Null
     Ensure-TemplateFolder -ParentPath $RenderingsRootPath -FolderName $TenantName | Out-Null
 
     # ------------------------------------------------------------------------
@@ -506,7 +508,10 @@ try {
     # 4.4 REGISTER IN AVAILABLE RENDERINGS (SXA TOOLBOX)
     # ------------------------------------------------------------------------
     if (Test-Path -Path $AvailableRenderingsPath) {
-        $availGroup = Get-Item -Path "$AvailableRenderingsPath/FitnessMaster" -ErrorAction SilentlyContinue
+        $availGroup = Get-Item -Path "$AvailableRenderingsPath/$TenantName" -ErrorAction SilentlyContinue
+        if (-not $availGroup) {
+            $availGroup = Get-Item -Path "$AvailableRenderingsPath/FitnessMaster" -ErrorAction SilentlyContinue
+        }
         if ($availGroup) {
             $existingRenderings = @($availGroup["Renderings"] -split "\|" | Where-Object { $_ -ne "" })
             $renderingId = $blogDetailRendering.ID.ToString()
