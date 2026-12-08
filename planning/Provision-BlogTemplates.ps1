@@ -48,9 +48,12 @@ $CommonFolderId = "{A87A00B1-E6DB-45AB-8B54-636FEC3B5523}"
 $ProjectRootPath = "master:/sitecore/templates/Project/Corporate"
 $TenantName = "FitLifeCoach"
 $TenantRootPath = "$ProjectRootPath/$TenantName"
-$BaseFolderPath = "$TenantRootPath/Base"
-$DatasourcePath = "$TenantRootPath/DatasourceComponents"
-$OrganismsPath = "$TenantRootPath/Components"
+$BaseFolderName = "Base"
+$DatasourceFolderName = "DatasourceComponents"
+$OrganismsFolderName = "Components"
+$BaseFolderPath = "$TenantRootPath/$BaseFolderName"
+$DatasourcePath = "$TenantRootPath/$DatasourceFolderName"
+$OrganismsPath = "$TenantRootPath/$OrganismsFolderName"
 
 $RenderingsRootPath = "master:/sitecore/layout/Renderings/Project/Corporate"
 $RenderingsPath = "$RenderingsRootPath/$TenantName"
@@ -253,9 +256,9 @@ try {
     Write-Host "============================================================" -ForegroundColor Cyan
 
     Ensure-TemplateFolder -ParentPath $ProjectRootPath -FolderName $TenantName | Out-Null
-    Ensure-TemplateFolder -ParentPath $TenantRootPath -FolderName "Base" | Out-Null
-    Ensure-TemplateFolder -ParentPath $TenantRootPath -FolderName "DatasourceItems" | Out-Null
-    Ensure-TemplateFolder -ParentPath $TenantRootPath -FolderName "Organisms" | Out-Null
+    Ensure-TemplateFolder -ParentPath $TenantRootPath -FolderName $BaseFolderName | Out-Null
+    Ensure-TemplateFolder -ParentPath $TenantRootPath -FolderName $DatasourceFolderName | Out-Null
+    Ensure-TemplateFolder -ParentPath $TenantRootPath -FolderName $OrganismsFolderName | Out-Null
 
     # 3a. Base Template: _BaseBlogPost
     Write-Host "`n--- Base Template: _BaseBlogPost ---" -ForegroundColor White
@@ -492,7 +495,10 @@ try {
     Write-Host "============================================================" -ForegroundColor Cyan
 
     if (Test-Path -Path $AvailableRenderingsPath) {
-        $availGroup = Get-Item -Path "$AvailableRenderingsPath/FitnessMaster" -ErrorAction SilentlyContinue
+        $availGroup = Get-Item -Path "$AvailableRenderingsPath/$TenantName" -ErrorAction SilentlyContinue
+        if (-not $availGroup) {
+            $availGroup = Get-Item -Path "$AvailableRenderingsPath/FitnessMaster" -ErrorAction SilentlyContinue
+        }
         if ($availGroup) {
             $existingRenderings = @($availGroup["Renderings"] -split "\|" | Where-Object { $_ -ne "" })
             $newRenderings = @(
