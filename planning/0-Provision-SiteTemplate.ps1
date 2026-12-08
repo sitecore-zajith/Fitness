@@ -44,11 +44,14 @@ $TemplateFieldId = "{455A3E98-A627-4B40-8035-E683A0331AC7}"
 $StandardTemplateId = "{1930BBEB-7805-471A-A3BE-4858AC7CF696}"
 
 $ProjectRootPath = "master:/sitecore/templates/Project/Corporate"
-$TenantName = "FitnessMaster"
+$TenantName = "FitLifeCoach"
 $TenantRootPath = "$ProjectRootPath/$TenantName"
-$BaseFolderPath = "$TenantRootPath/Base"
-$DatasourcePath = "$TenantRootPath/DatasourceItems"
-$OrganismsPath = "$TenantRootPath/Organisms"
+$BaseFolderName = "Base"
+$DatasourceFolderName = "DatasourceComponents"
+$OrganismsFolderName = "Components"
+$BaseFolderPath = "$TenantRootPath/$BaseFolderName"
+$DatasourcePath = "$TenantRootPath/$DatasourceFolderName"
+$OrganismsPath = "$TenantRootPath/$OrganismsFolderName"
 
 $DataRootQuery = "query:./ancestor-or-self::*[@@templatename='Site']/Data"
 
@@ -368,9 +371,9 @@ try {
         }
 
         Ensure-TemplateFolder -ParentPath $ProjectRootPath -FolderName $TenantName | Out-Null
-        Ensure-TemplateFolder -ParentPath $TenantRootPath  -FolderName "Base" | Out-Null
-        Ensure-TemplateFolder -ParentPath $TenantRootPath  -FolderName "DatasourceItems" | Out-Null
-        Ensure-TemplateFolder -ParentPath $TenantRootPath  -FolderName "Organisms" | Out-Null
+        Ensure-TemplateFolder -ParentPath $TenantRootPath  -FolderName $BaseFolderName | Out-Null
+        Ensure-TemplateFolder -ParentPath $TenantRootPath  -FolderName $DatasourceFolderName | Out-Null
+        Ensure-TemplateFolder -ParentPath $TenantRootPath  -FolderName $OrganismsFolderName | Out-Null
 
         # ====================================================================
         # 4. CREATE MULTI-FIELD BASE TEMPLATES (Base/*) - MINIMUM 2 FIELDS
@@ -947,7 +950,7 @@ try {
         if (-not (Test-Path -Path $renderingsProjectPath)) {
             Ensure-TemplateFolder -ParentPath (Split-Path -Path $renderingsProjectPath -Parent) -FolderName "Project" -FolderTemplateId $RenderingFolderId | Out-Null
         }
-        Ensure-TemplateFolder -ParentPath $renderingsProjectPath -FolderName "Corporate" -FolderTemplateId $RenderingFolderId | Out-Null
+        Ensure-TemplateFolder -ParentPath $renderingsProjectPath -FolderName $SiteCollectionName -FolderTemplateId $RenderingFolderId | Out-Null
         Ensure-TemplateFolder -ParentPath $RenderingsRootPath -FolderName $TenantName -FolderTemplateId $RenderingFolderId | Out-Null
 
         # Per-rendering overrides. Any key here replaces the default value below.
@@ -1007,7 +1010,7 @@ try {
     } # End BulkUpdateContext
 
     Write-Host "============================================================" -ForegroundColor Green
-    Write-Host "[OK] Successfully provisioned all FitnessMaster Sitecore Templates!" -ForegroundColor Green
+    Write-Host "[OK] Successfully provisioned all $TenantName Sitecore Templates!" -ForegroundColor Green
     Write-Host "     Root Path : $TenantRootPath" -ForegroundColor Green
     Write-Host "     Base      : 8 Multi-Field Base Templates (>= 2 fields each)" -ForegroundColor Green
     Write-Host "     Items     : 11 Datasource Item Templates" -ForegroundColor Green
