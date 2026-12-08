@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Sitecore PowerShell Extensions (SPE) Script - Assign FitnessMaster renderings to the Services page
+    Sitecore PowerShell Extensions (SPE) Script - Assign FitLifeCoach renderings to the Services page
 .DESCRIPTION
     Mirrors src/app/services/page.tsx in Sitecore XM Cloud:
       <HeroSection /> <ServicesGrid />
@@ -16,7 +16,7 @@
 
     Idempotent: re-running updates field values and rebinds existing renderings instead of duplicating them.
 .NOTES
-    Prerequisites : Run Create-SitecoreAITemplates.ps1 first.
+    Prerequisites : Run 0-Provision-SiteTemplate.ps1 first.
     Target        : Sitecore XM Cloud with SPE (Execute in Sitecore ISE)
     Encoding      : ASCII-safe
 #>
@@ -31,9 +31,12 @@ $SitePath           = "master:/sitecore/content/Corporate/fitlifecoach"
 $HomePath           = "$SitePath/Home"
 $PagePath           = "$HomePath/Services"
 $DataPath           = "$SitePath/Data"
-$OrganismsPath      = "master:/sitecore/templates/Project/Corporate/FitnessMaster/Organisms"
-$DatasourceTplPath  = "master:/sitecore/templates/Project/Corporate/FitnessMaster/DatasourceItems"
-$RenderingsPath     = "master:/sitecore/layout/Renderings/Project/Corporate/FitnessMaster"
+$ProjectRootPath    = "master:/sitecore/templates/Project/Corporate"
+$TenantName         = "FitLifeCoach"
+$TenantRootPath     = "$ProjectRootPath/$TenantName"
+$OrganismsPath      = "$TenantRootPath/Components"
+$DatasourceTplPath  = "$TenantRootPath/DatasourceComponents"
+$RenderingsPath     = "master:/sitecore/layout/Renderings/Project/Corporate/$TenantName"
 $MainPlaceholder    = "headless-main"
 $CommonFolderId     = "{A87A00B1-E6DB-45AB-8B54-636FEC3B5523}"
 $DatasourcePrefix   = "Services"
@@ -51,7 +54,7 @@ function ConvertTo-ItemName {
 function Get-TemplateIdByPath {
     param([Parameter(Mandatory = $true)][string]$Path)
     if (-not (Test-Path -Path $Path)) {
-        throw "Template not found: $Path. Run Create-SitecoreAITemplates.ps1 first."
+        throw "Template not found: $Path. Run 0-Provision-SiteTemplate.ps1 first."
     }
     return (Get-Item -Path $Path).ID.ToString()
 }
@@ -172,7 +175,7 @@ try {
         # 3b. Rendering assignment on Services page Final Layout
         $renderingPath = "$RenderingsPath/$($comp.Name)"
         if (-not (Test-Path -Path $renderingPath)) {
-            throw "Rendering not found: $renderingPath. Run Create-SitecoreAITemplates.ps1 first."
+            throw "Rendering not found: $renderingPath. Run 0-Provision-SiteTemplate.ps1 first."
         }
         $renderingItem = Get-Item -Path $renderingPath
         $datasourceId  = $dsItem.ID.ToString()
