@@ -10,13 +10,13 @@
       3. Ensures the SXA Default Page Design links both Header & Footer Partial Designs so any newly
          created page inherits them automatically.
       4. Automatically creates any missing standard site pages (About, Services, Products, Gallery, Blog, Contact)
-         under /sitecore/content/Corporate/FitLife/Home.
+         under /sitecore/content/Corporate/fitlifecoach/Home.
       5. Directly binds Navbar to "headless-header" and Footer to "headless-footer" on the Final Layout
          of every page item under Home (Home, About, Services, Products, Gallery, Blog, Contact)
          so they render immediately with or without SXA Page Designs.
     Idempotent: safe to run multiple times. Updates layout instances without duplicating them.
 .NOTES
-    Prerequisites : Run Create-SitecoreAITemplates.ps1 first.
+    Prerequisites : Run Provision-HeaderFooter.ps1 first.
     Target        : Sitecore XM Cloud / Sitecore XP with SPE (Execute in Sitecore ISE)
     Encoding      : ASCII-safe
 #>
@@ -34,9 +34,12 @@ $PresentationPath       = "$SitePath/Presentation"
 $PartialDesignsPath     = "$PresentationPath/Partial Designs"
 $PageDesignsPath        = "$PresentationPath/Page Designs"
 
-$OrganismsPath          = "master:/sitecore/templates/Project/Corporate/FitnessMaster/Organisms"
-$DatasourceTplPath      = "master:/sitecore/templates/Project/Corporate/FitnessMaster/DatasourceItems"
-$RenderingsPath         = "master:/sitecore/layout/Renderings/Project/Corporate/FitnessMaster"
+$ProjectRootPath        = "master:/sitecore/templates/Project/Corporate"
+$TenantName             = "FitLifeCoach"
+$TenantRootPath         = "$ProjectRootPath/$TenantName"
+$OrganismsPath          = "$TenantRootPath/Components"
+$DatasourceTplPath      = "$TenantRootPath/DatasourceComponents"
+$RenderingsPath         = "master:/sitecore/layout/Renderings/Project/Corporate/$TenantName"
 
 $CommonFolderId         = "{A87A00B1-E6DB-45AB-8B54-636FEC3B5523}"
 
@@ -83,7 +86,7 @@ function Get-TemplateIdByPath {
         Write-Warning "[WARN] Template not found: $Path. Using fallback $FallbackId."
         return $FallbackId
     }
-    throw "Template not found: $Path. Run Create-SitecoreAITemplates.ps1 first."
+    throw "Template not found: $Path. Run Provision-HeaderFooter.ps1 first."
 }
 
 function Ensure-Item {
@@ -152,7 +155,7 @@ function Assign-OrUpdateRendering {
     )
 
     if (-not (Test-Path -Path $RenderingPath)) {
-        throw "Rendering item not found: $RenderingPath. Run Create-SitecoreAITemplates.ps1 first."
+        throw "Rendering item not found: $RenderingPath. Run Provision-HeaderFooter.ps1 first."
     }
     $renderingItem = Get-Item -Path $RenderingPath
 
